@@ -1,0 +1,123 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eeg-emotion"  # placeholder - nazwa projektu jest jeszcze nieustalona
+version = "0.1.0.dev0"
+description = "Modular Python library for EEG-based emotion recognition."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }  # TODO: potwierdzić licencję w zespole
+authors = [{ name = "EEG Emotion Team" }]
+keywords = ["eeg", "emotion-recognition", "affective-computing", "machine-learning"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+# Zależności rdzenia - tylko to, co jest niezbędne do podstawowego pipeline'u.
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "mne>=1.6",
+]
+
+[project.optional-dependencies]
+# Modele neuronowe (EEGNet, TSception, ...)
+torch = [
+    "torch>=2.2",
+    "braindecode>=0.8",
+]
+# Zaawansowane reprezentacje (falki, Tucker/CP, Riemann)
+advanced = [
+    "PyWavelets>=1.5",
+    "tensorly>=0.8",
+    "pyriemann>=0.6",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+]
+all = ["eeg-emotion[torch,advanced]"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+eeg_emotion = ["py.typed"]
+
+# ---------------------------------------------------------------- Ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "N",        # pep8-naming
+    "SIM",      # simplify
+    "C4",       # comprehensions
+    "NPY",      # numpy
+    "RUF",      # ruff-specific
+]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+"__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["eeg_emotion"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# -------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "slow: testy długotrwałe (pomiń przez -m 'not slow')",
+    "integration: testy integracyjne całych pipeline'ów",
+    "requires_torch: wymagają zainstalowanego PyTorch",
+    "requires_data: wymagają zewnętrznych datasetów (nie są dołączone do repo)",
+]
+
+[tool.coverage.run]
+source = ["src/eeg_emotion"]
+branch = true
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+files = ["src/eeg_emotion"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+# Zaostrzać stopniowo, np. disallow_untyped_defs = true dla nowych modułów.
+
+[[tool.mypy.overrides]]
+module = ["mne.*", "scipy.*", "sklearn.*", "pywt.*", "tensorly.*", "pyriemann.*", "braindecode.*"]
+ignore_missing_imports = true

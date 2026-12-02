@@ -1,0 +1,66 @@
+name: Assign reviewers
+
+# UWAGA: GitHub Projects (v2) nie udostępnia zdarzenia "item przeniesiony do kolumny"
+# jako triggera GitHub Actions. Dlatego workflow reaguje na etykietę `in review` na PR
+# (oraz na gotowość PR do review). Etykietę można dodać ręcznie albo automatycznie
+# z kolumny projektu - patrz README/odpowiedź w czacie.
+on:
+  pull_request:
+    types: [labeled, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  assign:
+    if: >
+      github.event.pull_request.draft == false &&
+      (github.event.action == 'ready_for_review' ||
+       github.event.label.name == 'in review')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/reviewers.json
+          sparse-checkout-cone-mode: false
+
+      - name: Request 2 random reviewers
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const cfg = JSON.parse(fs.readFileSync('.github/reviewers.json', 'utf8'));
+            const pr = context.payload.pull_request;
+            const author = pr.user.login.toLowerCase();
+
+            // Pomijamy autora oraz osoby już poproszone o review.
+            const already = (pr.requested_reviewers || []).map(r => r.login.toLowerCase());
+            if (already.length >= cfg.count) {
+              core.info('Reviewers already assigned, nothing to do.');
+              return;
+            }
+
+            const pool = cfg.reviewers.filter(
+              u => u.toLowerCase() !== author && !already.includes(u.toLowerCase())
+            );
+            const needed = cfg.count - already.length;
+
+            // Losowanie (Fisher-Yates)
+            for (let i = pool.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            const chosen = pool.slice(0, needed);
+            if (chosen.length === 0) {
+              core.warning('No eligible reviewers in .github/reviewers.json');
+              return;
+            }
+
+            await github.rest.pulls.requestReviewers({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              reviewers: chosen,
+            });
+            core.info(`Requested review from: ${chosen.join(', ')}`);

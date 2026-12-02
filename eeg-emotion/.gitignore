@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+*.egg
+
+# Środowiska
+.venv/
+venv/
+env/
+.env
+
+# Narzędzia
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dane i wyniki eksperymentów (datasety mają restrykcyjne licencje - nie commitować!)
+data/raw/
+data/processed/
+datasets/
+*.mat
+*.edf
+*.bdf
+*.fif
+*.dat
+*.pkl
+*.joblib
+*.pt
+*.pth
+runs/
+outputs/
+mlruns/
+wandb/
