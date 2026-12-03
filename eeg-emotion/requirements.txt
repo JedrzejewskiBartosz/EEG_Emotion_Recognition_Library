@@ -5,3 +5,4 @@ Pygments~=2.21.0
 pluggy~=1.7.0
 iniconfig~=2.3.1
 setuptools~=84.2.1
+PyYAML>=6.0

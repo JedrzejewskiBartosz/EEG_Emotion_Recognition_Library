@@ -1,0 +1,53 @@
+schema_version: "1.0"
+
+name: "deap_nested_group_cv"
+
+description: >
+  Nested grouped cross-validation for DEAP
+  using differential entropy and SVM.
+
+dataset:
+  name: "deap"
+  parameters:
+    data_path: "data/deap"
+    target: "arousal"
+
+preprocessing:
+  - name: "bandpass_filter"
+    parameters:
+      low_freq: 4.0
+      high_freq: 40.0
+
+feature_extractor:
+  name: "differential_entropy"
+  parameters:
+    frequency_bands:
+      - [4, 8]
+      - [8, 13]
+      - [13, 30]
+      - [30, 40]
+
+model:
+  name: "svm"
+  parameters:
+    kernel: "rbf"
+    C: 1.0
+    gamma: "scale"
+
+evaluation:
+  strategy: "nested_group_k_fold"
+  parameters:
+    n_splits: 5
+    inner_splits: 3
+    shuffle: true
+
+  group_by:
+    - "participant_id"
+    - "trial_id"
+
+random_seed: 123
+
+metadata:
+  research_stage: "hyperparameter_evaluation"
+  task_type: "binary_classification"
+  target_dimension: "arousal"
