@@ -1,0 +1,57 @@
+schema_version: "1.0"
+
+name: "deap_valence_svm"
+
+description: >
+  Subject-independent DEAP valence classification
+  using PSD features and an RBF SVM.
+
+dataset:
+  name: "deap"
+  parameters:
+    data_path: "data/deap"
+    target: "valence"
+
+preprocessing:
+  - name: "bandpass_filter"
+    parameters:
+      low_freq: 4.0
+      high_freq: 40.0
+
+  - name: "segmentation"
+    parameters:
+      window_size: 4.0
+      overlap: 0.5
+
+feature_extractor:
+  name: "psd"
+  parameters:
+    frequency_bands:
+      - [4, 8]
+      - [8, 13]
+      - [13, 30]
+      - [30, 40]
+
+model:
+  name: "svm"
+  parameters:
+    kernel: "rbf"
+    C: 1.0
+    gamma: "scale"
+
+evaluation:
+  strategy: "group_k_fold"
+  parameters:
+    n_splits: 5
+    shuffle: true
+
+  group_by:
+    - "participant_id"
+    - "trial_id"
+
+random_seed: 42
+
+metadata:
+  research_stage: "baseline"
+  task_type: "binary_classification"
+  target_dimension: "valence"
