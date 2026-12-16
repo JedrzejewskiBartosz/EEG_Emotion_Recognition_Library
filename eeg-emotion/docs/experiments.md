@@ -420,6 +420,6 @@ The following responsibilities belong to other project modules:
 - Model initialization and training.
 - Evaluation split generation.
 - Hyperparameter optimization.
-- Experiment result tracking and comparison.
+- Experiment result tracking and comparison (see [experiment_tracking.md](experiment_tracking.md)).
 
 This separation ensures that experiment definitions remain independent of their execution and can be reused by subsequent training, evaluation, and benchmarking components.
