@@ -1,1 +1,61 @@
-"""Struktury danych EEG, adaptery datasetów i metadane."""
+"""Struktury danych EEG, adaptery datasetów, serwis pobierania i unifikacja sygnałów."""
+
+from eeg_emotion.data.adapters import (
+    ADAPTER_REGISTRY,
+    BaseEEGAdapter,
+    DEAPAdapter,
+    DREAMERAdapter,
+    EmoEEGMCAdapter,
+    FACEDAdapter,
+    SEEDAdapter,
+    SEEDIVAdapter,
+    get_adapter,
+    load_unified_dataset,
+)
+from eeg_emotion.data.service import (
+    DATASET_SOURCES,
+    DEFAULT_DATASETS_DIR,
+    DatasetImportService,
+    DatasetSource,
+    ensure_dataset,
+    normalize_dataset_name,
+)
+from eeg_emotion.data.unify import (
+    Float32Array,
+    UnificationConfig,
+    WindowMode,
+    align_channels,
+    fit_window,
+    normalize_per_channel,
+    resample_eeg,
+    unify_signal,
+    unify_signals,
+)
+
+__all__ = [
+    "ADAPTER_REGISTRY",
+    "DATASET_SOURCES",
+    "DEFAULT_DATASETS_DIR",
+    "BaseEEGAdapter",
+    "DEAPAdapter",
+    "DREAMERAdapter",
+    "DatasetImportService",
+    "DatasetSource",
+    "EmoEEGMCAdapter",
+    "FACEDAdapter",
+    "Float32Array",
+    "SEEDAdapter",
+    "SEEDIVAdapter",
+    "UnificationConfig",
+    "WindowMode",
+    "align_channels",
+    "ensure_dataset",
+    "fit_window",
+    "get_adapter",
+    "load_unified_dataset",
+    "normalize_dataset_name",
+    "normalize_per_channel",
+    "resample_eeg",
+    "unify_signal",
+    "unify_signals",
+]
