@@ -31,6 +31,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Pobieranie zewnętrznych datasetów (Kaggle, Hugging Face, OpenNeuro)
+download = [
+    "kagglehub>=0.3",
+    "huggingface-hub>=0.25",
+    "openneuro-py>=2024.2",
+    "requests>=2.31",
+    "tqdm>=4.66",
+]
 # Modele neuronowe (EEGNet, TSception, ...)
 torch = [
     "torch>=2.2",
